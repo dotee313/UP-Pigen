@@ -49,7 +49,10 @@ class Locus:
         for a in self.alleles.values():
             if a.symbol == "+" or a.symbol.endswith("+"):
                 return a
-        return min(self.alleles.values(), key=lambda a: a.dominance)
+        raise ValueError(
+            f"Locus {self.symbol} has no '+' or '*+' allele; "
+            f"explicitly mark the wild type by naming it '+' or '*+'."
+        )
 
 
 def _build_loci() -> Dict[str, Locus]:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import List
 
+from .constants import Sex
 from .genes import LOCI
 from .genotype import Genotype
 
@@ -19,7 +20,7 @@ def validate(genotype: Genotype) -> List[str]:
             if a not in locus.alleles:
                 warnings.append(f"locus {sym}: unknown allele {a!r}")
         if locus.sex_linked:
-            expected = 2 if genotype.sex.value == "male" else 1
+            expected = 2 if genotype.sex is Sex.MALE else 1
             if len(copies) != expected:
                 warnings.append(
                     f"locus {sym} sex-linked: expected {expected} copies, "

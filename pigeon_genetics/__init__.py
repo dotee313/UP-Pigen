@@ -31,6 +31,7 @@ __all__ = [
     "Zygosity",
     "__version__",
     "beak_from_breed",
+    "cli_main",
     "compute_phenotype",
     "cross",
     "find_mutation",
@@ -42,3 +43,12 @@ __all__ = [
     "summarize_offspring",
     "validate",
 ]
+
+
+def __getattr__(name: str):
+    """Export the CLI entry point lazily to keep `python -m` clean."""
+    if name == "cli_main":
+        from .__main__ import main
+
+        return main
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

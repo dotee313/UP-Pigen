@@ -26,6 +26,9 @@ Issues = "https://github.com/dotee313/UP-Pigen/issues"
 [project.optional-dependencies]
 dev = ["pytest>=7", "pytest-cov", "black", "ruff", "mypy"]
 
+[project.scripts]
+pigeon-genetics = "pigeon_genetics.__main__:main"
+
 [tool.setuptools.packages.find]
 include = ["pigeon_genetics*"]
 

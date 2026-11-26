@@ -79,6 +79,11 @@ def test_punnett_square_shape():
     assert len(grid[0]) == 2
 
 
+def test_punnett_square_uses_dominance_order():
+    grid = punnett_square(("b",), ("B^+",), locus_symbol="B")
+    assert grid == [[("B^+", "b")]]
+
+
 def test_validate_warns_on_missing():
     g = Genotype.from_string("B:B^+", Sex.FEMALE)
     warnings = validate(g)

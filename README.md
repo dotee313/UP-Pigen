@@ -4,17 +4,15 @@ A Python library for modelling pigeon (*Columba livia*) genetics: loci, alleles,
 
 ## Install
 
-```bash
-pip install pigeon-genetics
-```
-
-Or from source:
+From source (until published on PyPI):
 
 ```bash
 git clone https://github.com/dotee313/UP-Pigen.git
 cd UP-Pigen
 pip install -e ".[dev]"
 ```
+
+Once published, pip install pigeon-genetics will work.
 
 What it models
 

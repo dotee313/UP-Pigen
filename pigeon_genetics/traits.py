@@ -36,9 +36,9 @@ class BeakModel:
 
 BREED_BEAK_PRESETS: Dict[str, BeakModel] = {
     "racing_homer":          BeakModel(0.0, 0.0),
-    "carrier":               BeakModel(2.0, 1.5),
-    "short_faced_tumbler":   BeakModel(-2.5, -0.5),
-    "owl":                   BeakModel(-1.5, 0.5),
+    "carrier":               BeakModel(2.0, -1.2),
+    "short_faced_tumbler":   BeakModel(-2.5, 0.3),
+    "owl":                   BeakModel(-1.5, 1.2),
     "frillback":             BeakModel(0.0, 0.0),
     "pouter":                BeakModel(1.0, 0.5),
     "archangel":             BeakModel(0.5, 0.0),

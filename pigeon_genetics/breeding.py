@@ -21,14 +21,41 @@ def _all_loci() -> List[str]:
     return sorted(LOCI)
 
 
-def punnett_square(father_alleles: Tuple[str, ...],
-                   mother_alleles: Tuple[str, ...]) -> List[List[Tuple[str, ...]]]:
-    """Return a 2D grid of offspring genotypes for a single locus."""
+def _dominance_sort(locus_symbol: str, alleles: Tuple[str, ...]) -> Tuple[str, ...]:
+    """Sort alleles within a pair by dominance (dominant first).
+
+    Alleles that are not registered at the given locus keep their original
+    order, so the helper also works for generic Punnett-square callers.
+    """
+    try:
+        locus = get_locus(locus_symbol)
+    except KeyError:
+        return alleles
+
+    def rank(allele: str) -> float:
+        try:
+            return -locus.get(allele).dominance
+        except KeyError:
+            return 0.0
+
+    return tuple(sorted(alleles, key=rank))
+
+
+def punnett_square(
+    father_alleles: Tuple[str, ...],
+    mother_alleles: Tuple[str, ...],
+    locus_symbol: str = "B",
+) -> List[List[Tuple[str, ...]]]:
+    """Return a 2D grid of offspring genotypes for a single locus.
+
+    `locus_symbol` is used to order alleles by dominance so that the
+    dominant allele appears first in each offspring pair.
+    """
     grid: List[List[Tuple[str, ...]]] = []
     for fa in father_alleles:
         row: List[Tuple[str, ...]] = []
         for ma in mother_alleles:
-            row.append(tuple(sorted((fa, ma))))
+            row.append(_dominance_sort(locus_symbol, (fa, ma)))
         grid.append(row)
     return grid
 
@@ -57,7 +84,8 @@ def cross(father: Genotype, mother: Genotype) -> List[Offspring]:
         outcomes: Dict[Tuple[str, ...], float] = defaultdict(float)
         for fa in f_copies:
             for ma in m_copies:
-                outcomes[tuple(sorted((fa, ma)))] += 1 / (len(f_copies) * len(m_copies))
+                key = _dominance_sort(sym, (fa, ma))
+                outcomes[key] += 1 / (len(f_copies) * len(m_copies))
         per_locus[sym] = dict(outcomes)
 
     # --- combine autosomal loci ---
@@ -83,15 +111,13 @@ def cross(father: Genotype, mother: Genotype) -> List[Offspring]:
                 m_copies = mother.get(sym) or (locus.wild_type.symbol,)
                 outcomes: Dict[Tuple[str, ...], float] = defaultdict(float)
                 if sex is Sex.MALE:
-                    f_g = list(f_copies)
-                    m_g = list(m_copies)
-                    for fa in f_g:
-                        for ma in m_g:
-                            outcomes[tuple(sorted((fa, ma)))] += 1 / (len(f_g) * len(m_g))
+                    for fa in f_copies:
+                        for ma in m_copies:
+                            key = _dominance_sort(sym, (fa, ma))
+                            outcomes[key] += 1 / (len(f_copies) * len(m_copies))
                 else:
-                    f_g = list(f_copies)
-                    for fa in f_g:
-                        outcomes[(fa,)] += 1 / len(f_g)
+                    for fa in f_copies:
+                        outcomes[(fa,)] += 1 / len(f_copies)
                 per_locus_sex[sym] = dict(outcomes)
 
             combined: List[Tuple[Dict[str, Tuple[str, ...]], float]] = [({}, 1.0)]
@@ -118,11 +144,11 @@ def cross(father: Genotype, mother: Genotype) -> List[Offspring]:
             full.update(auto_genos)
             full.update(sl_genos)
             offspring = Genotype(sex=sex, alleles=full)
-            key = (sex, repr(offspring))
+            merge_key = (sex, repr(offspring))
             p = sl_prob * auto_prob
-            if key in merged:
-                merged[key].probability += p
+            if merge_key in merged:
+                merged[merge_key].probability += p
             else:
-                merged[key] = Offspring(sex=sex, genotype=offspring, probability=p)
+                merged[merge_key] = Offspring(sex=sex, genotype=offspring, probability=p)
 
     return sorted(merged.values(), key=lambda o: -o.probability)
