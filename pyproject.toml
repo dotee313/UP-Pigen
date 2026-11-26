@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pigeon-genetics"
+version = "0.1.0"
+description = "A comprehensive Python library for pigeon genetics: genes, alleles, mutations, phenotypes, and breeding prediction."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Kovak"}]
+keywords = ["pigeon", "genetics", "biology", "breeding", "ornithology", "columbidae"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Intended Audience :: Science/Research",
+]
+
+[project.urls]
+Homepage = "https://github.com/dotee313/UP-Pigen"
+Issues = "https://github.com/dotee313/UP-Pigen/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov", "black", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+include = ["pigeon_genetics*"]
+
+[tool.setuptools.package-data]
+pigeon_genetics = ["py.typed"]
+
+[tool.ruff.lint]
+ignore = ["UP006", "UP035"]
